@@ -1,0 +1,45 @@
+name: PS4 package (prebuilt payload)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_pkg:
+        description: "Package an already-built PS4 application payload"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: inputs.build_pkg == true
+    runs-on: [self-hosted, ps4-toolchain]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check package configuration
+        env:
+          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
+          PS4_PACKAGE_DIR: ${{ vars.PS4_PACKAGE_DIR }}
+          PS4_CONTENT_ID: ${{ vars.PS4_CONTENT_ID }}
+          PS4_TITLE_ID: ${{ vars.PS4_TITLE_ID }}
+        run: |
+          test -n "$OO_PS4_TOOLCHAIN" || { echo "::error::Set repository variable OO_PS4_TOOLCHAIN on the self-hosted runner."; exit 1; }
+          test -n "$PS4_PACKAGE_DIR" || { echo "::error::Set PS4_PACKAGE_DIR to a prepared application payload directory."; exit 1; }
+          test -n "$PS4_CONTENT_ID" || { echo "::error::Set PS4_CONTENT_ID to match param.sfo."; exit 1; }
+          test -n "$PS4_TITLE_ID" || { echo "::error::Set PS4_TITLE_ID to match param.sfo."; exit 1; }
+      - name: Package application
+        env:
+          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
+          PS4_PACKAGE_DIR: ${{ vars.PS4_PACKAGE_DIR }}
+          PS4_CONTENT_ID: ${{ vars.PS4_CONTENT_ID }}
+          PS4_TITLE_ID: ${{ vars.PS4_TITLE_ID }}
+        run: ./scripts/package_ps4.sh
+      - name: Upload PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps4-homebrew-pkg
+          path: ${{ vars.PS4_PACKAGE_DIR }}/*.pkg
+          if-no-files-found: error
+          retention-days: 14
