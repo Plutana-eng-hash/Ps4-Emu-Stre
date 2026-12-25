@@ -1,45 +1,34 @@
-name: PS4 package (prebuilt payload)
-
+name: Build PS4 homebrew package
 on:
   workflow_dispatch:
-    inputs:
-      build_pkg:
-        description: "Package an already-built PS4 application payload"
-        required: true
-        type: boolean
-        default: false
-
+  push:
+    tags: ["v*"]
 permissions:
   contents: read
-
 jobs:
-  package:
-    if: inputs.build_pkg == true
-    runs-on: [self-hosted, ps4-toolchain]
+  build:
+    runs-on: [self-hosted, ps4-toolchain, linux]
     steps:
       - uses: actions/checkout@v4
-      - name: Check package configuration
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check OpenOrbis configuration
         env:
-          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
-          PS4_PACKAGE_DIR: ${{ vars.PS4_PACKAGE_DIR }}
-          PS4_CONTENT_ID: ${{ vars.PS4_CONTENT_ID }}
-          PS4_TITLE_ID: ${{ vars.PS4_TITLE_ID }}
+          OO_PS4_TOOLCHAIN: \${{ vars.OO_PS4_TOOLCHAIN }}
         run: |
-          test -n "$OO_PS4_TOOLCHAIN" || { echo "::error::Set repository variable OO_PS4_TOOLCHAIN on the self-hosted runner."; exit 1; }
-          test -n "$PS4_PACKAGE_DIR" || { echo "::error::Set PS4_PACKAGE_DIR to a prepared application payload directory."; exit 1; }
-          test -n "$PS4_CONTENT_ID" || { echo "::error::Set PS4_CONTENT_ID to match param.sfo."; exit 1; }
-          test -n "$PS4_TITLE_ID" || { echo "::error::Set PS4_TITLE_ID to match param.sfo."; exit 1; }
-      - name: Package application
+          test -n "$OO_PS4_TOOLCHAIN" || { echo "::error::Set repository variable OO_PS4_TOOLCHAIN."; exit 1; }
+          test -x "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" || { echo "::error::OpenOrbis create-fself missing."; exit 1; }
+          command -v clang++ >/dev/null || { echo "::error::clang++ missing from PATH."; exit 1; }
+          command -v ld.lld >/dev/null || { echo "::error::ld.lld missing from PATH."; exit 1; }
+      - name: Build application and PKG
         env:
-          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
-          PS4_PACKAGE_DIR: ${{ vars.PS4_PACKAGE_DIR }}
-          PS4_CONTENT_ID: ${{ vars.PS4_CONTENT_ID }}
-          PS4_TITLE_ID: ${{ vars.PS4_TITLE_ID }}
+          OO_PS4_TOOLCHAIN: \${{ vars.OO_PS4_TOOLCHAIN }}
         run: ./scripts/package_ps4.sh
-      - name: Upload PKG artifact
+      - name: Upload PKG
         uses: actions/upload-artifact@v4
         with:
-          name: ps4-homebrew-pkg
-          path: ${{ vars.PS4_PACKAGE_DIR }}/*.pkg
+          name: ps4-emulator-hub-\${{ github.ref_name }}
+          path: build/*.pkg
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
