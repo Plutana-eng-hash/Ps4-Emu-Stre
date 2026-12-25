@@ -44,8 +44,9 @@ sce_sys/param.sfo:
 	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 $(BUILD)/$(CONTENT_ID).pkg: $(OELF) sce_sys/param.sfo sce_sys/icon0.png
-	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/create-gp4 -out $(BUILD)/pkg.gp4 --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png $(MODULE_FILES)"
-	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core pkg_build $(BUILD)/pkg.gp4 $(BUILD)
+	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/create-gp4 -out pkg.gp4 --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png $(MODULE_FILES)"
+	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core pkg_build pkg.gp4 .
+	mv "$(CONTENT_ID).pkg" "$@"
 	@test -s "$@" || { echo "PKG was not produced at $@"; exit 1; }
 clean:
-	rm -rf $(BUILD) eboot.bin sce_sys/param.sfo sce_sys/icon0.png src/catalog_data.hpp
+	rm -rf $(BUILD) pkg.gp4 "$(CONTENT_ID).pkg" eboot.bin sce_sys/param.sfo sce_sys/icon0.png src/catalog_data.hpp
