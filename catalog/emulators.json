@@ -50,7 +50,10 @@
     {
       "id": "retroarch-ps4-community",
       "name": "RetroArch (community PS4 port)",
-      "systems": ["gbc"],
+      "systems": [
+        "gb",
+        "gbc"
+      ],
       "status": "historical-ps4-evidence",
       "version": "Historical releases reported; current version not verified",
       "description": "A community PS4 port has been documented. Libretro reported SameBoy running in an early PS4 port; this does not establish a current official download or support for every core.",
@@ -63,7 +66,10 @@
     {
       "id": "sameboy-upstream",
       "name": "SameBoy (upstream core/project)",
-      "systems": ["gb", "gbc"],
+      "systems": [
+        "gb",
+        "gbc"
+      ],
       "status": "candidate-unverified",
       "version": null,
       "description": "Accurate Game Boy and Game Boy Color emulator project. This entry identifies an upstream project, not a verified PS4 binary.",
@@ -76,7 +82,9 @@
     {
       "id": "mgba-upstream",
       "name": "mGBA (upstream project)",
-      "systems": ["gba"],
+      "systems": [
+        "gba"
+      ],
       "status": "candidate-unverified",
       "version": null,
       "description": "Game Boy Advance emulator project. This entry identifies an upstream project, not a verified PS4 binary.",
@@ -85,6 +93,23 @@
       "download_url": null,
       "installable": false,
       "evidence": "Upstream project is real; PS4 compatibility and an installable PS4 release are not verified."
+    },
+    {
+      "id": "retroarch-upstream-candidates",
+      "name": "RetroArch (upstream cores)",
+      "systems": [
+        "nes",
+        "snes",
+        "genesis"
+      ],
+      "status": "candidate-unverified",
+      "version": null,
+      "description": "Upstream RetroArch and Libretro cores exist for these systems. This is an upstream project reference, not a PS4-compatible emulator package.",
+      "source": "https://github.com/libretro/RetroArch",
+      "release_page": "https://github.com/libretro/RetroArch/releases",
+      "download_url": null,
+      "installable": false,
+      "evidence": "Upstream project and cores exist; no current PS4 build or installable package has been verified."
     }
   ]
 }
