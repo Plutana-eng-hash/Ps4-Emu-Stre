@@ -5,8 +5,8 @@ A controller-first PS4 homebrew catalog browser built around SDL2 and the OpenOr
 ## Implemented
 
 - Native SDL2 application shell: Home, Catalog, Details and Saved Library screens.
-- D-pad/controller A+B navigation and keyboard controls for desktop smoke testing.
-- JSON-driven catalog generated into a C++ header at build time.
+- D-pad/controller A+B navigation, left/right platform filters, SDL text-input search, and keyboard controls for desktop smoke testing.
+- JSON-driven catalog generated into a C++ header at build time, with system filters for GB/GBC/GBA/NES/SNES/Genesis/PS3.
 - Persistent bookmarks using SDL_GetPrefPath. Bookmarks are not installed applications.
 - PS3 explicitly unsupported; GB, GBC, GBA, NES, SNES and Genesis remain upstream candidates without verified PS4 packages.
 - Clear disabled install/launch messaging; no ROM hosting, ROM search, copyrighted game downloads, or arbitrary executable downloads.
