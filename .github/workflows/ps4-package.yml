@@ -67,6 +67,18 @@ jobs:
           fi
           chmod +x "$OO_PS4_TOOLCHAIN/bin/linux/"*
 
+      # The upstream PkgTool.Core binary currently requires OpenSSL 1.1.
+      # Install only the compatibility runtime from Ubuntu's focal-updates archive.
+      - name: Install PkgTool OpenSSL compatibility runtime
+        run: |
+          set -euxo pipefail
+          curl --retry 5 --retry-all-errors -fL \
+            "https://nl.archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb" \
+            -o "$RUNNER_TEMP/libssl1.1.deb"
+          sudo dpkg -i "$RUNNER_TEMP/libssl1.1.deb"
+          sudo ldconfig
+          ldconfig -p | grep -F 'libssl.so.1.1'
+
       - name: Verify toolchain
         run: |
           set -eux
