@@ -1,14 +1,11 @@
-name: Catalog validation
-
+name: Catalog and source validation
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -21,3 +18,7 @@ jobs:
         run: python scripts/validate_catalog.py
       - name: Run tests
         run: python -m unittest discover -s tests -v
+      - name: Generate native catalog header
+        run: python scripts/generate_catalog_header.py catalog/emulators.json /tmp/catalog_data.hpp
+      - name: Check generated header
+        run: test -s /tmp/catalog_data.hpp
