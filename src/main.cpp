@@ -19,8 +19,8 @@ void outline(int x,int y,int w,int h,SDL_Color c){rect(x,y,w,3,c);rect(x,y+h-3,w
 void text(const std::string&s,int x,int y,int z,SDL_Color c){SDL_SetRenderDrawColor(renderer,c.r,c.g,c.b,255);int ox=x;for(char ch:s){if(ch==' '){ox+=6*z;continue;}const uint8_t*g=glyph(ch);for(int a=0;a<5;a++)for(int b=0;b<5;b++)if(g[a]&(1<<b)){SDL_Rect r{ox+a*z,y+b*z,z,z};SDL_RenderFillRect(renderer,&r);}ox+=6*z;}}
 void wrap(const std::string&s,int x,int y,int max,int z,SDL_Color c){std::string line;int row=0;for(char ch:s){if(ch==' '&&int(line.size())>=max){text(line,x,y+row*8*z,z,c);line.clear();row++;}else line+=ch;}if(!line.empty())text(line,x,y+row*8*z,z,c);}
 bool isPinned(const char*id){return std::find(pins.begin(),pins.end(),id)!=pins.end();}
-const char* filters[]={"ALL","GB","GBC","GBA","NES","SNES","GENESIS","PS3"};
-std::vector<int> visibleEntries(){std::vector<int> v;int n=sizeof(kEmulators)/sizeof(kEmulators[0]);for(int i=0;i<n;i++)if(filterIndex==0||std::string(kEmulators[i].systems).find(filters[filterIndex])!=std::string::npos)v.push_back(i);return v;}
+const char* filters[]={"all","gb","gbc","gba","nes","snes","genesis","ps3"};
+std::vector<int> visibleEntries(){std::vector<int> v;int n=sizeof(kEmulators)/sizeof(kEmulators[0]);for(int i=0;i<n;i++)if(filterIndex==0||(","+std::string(kEmulators[i].systems)+",").find(","+std::string(filters[filterIndex])+",")!=std::string::npos)v.push_back(i);return v;}
 void changeFilter(int d){filterIndex=(filterIndex+d+8)%8;auto v=visibleEntries();if(!v.empty())selected=v.front();}
 void load(){char*p=SDL_GetPrefPath("OpenOrbis","Ps4EmuHub");if(!p)return;std::string f=std::string(p)+"library.txt";SDL_free(p);FILE*h=fopen(f.c_str(),"r");if(!h)return;char b[128];while(fgets(b,sizeof(b),h)){b[strcspn(b,"\r\n")]=0;if(b[0])pins.emplace_back(b);}fclose(h);}
 void save(){char*p=SDL_GetPrefPath("OpenOrbis","Ps4EmuHub");if(!p)return;std::string f=std::string(p)+"library.txt";SDL_free(p);FILE*h=fopen(f.c_str(),"w");if(!h){notice="SAVE FAILED - APP DATA NOT WRITABLE";return;}for(auto&s:pins)fprintf(h,"%s\n",s.c_str());fclose(h);}
