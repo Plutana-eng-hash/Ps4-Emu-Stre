@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "\${OO_PS4_TOOLCHAIN:?Set OO_PS4_TOOLCHAIN to the OpenOrbis toolchain root}"
+if [[ -z "$OO_PS4_TOOLCHAIN" ]]; then echo "Set OO_PS4_TOOLCHAIN to the OpenOrbis toolchain root" >&2; exit 1; fi
 command -v clang++ >/dev/null || { echo "clang++ is required on PATH" >&2; exit 1; }
 command -v ld.lld >/dev/null || { echo "ld.lld is required on PATH" >&2; exit 1; }
 for tool in create-fself create-gp4 PkgTool.Core; do
