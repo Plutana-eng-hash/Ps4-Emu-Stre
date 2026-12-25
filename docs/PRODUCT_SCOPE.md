@@ -1,32 +1,17 @@
-# Product scope and UI/UX implementation boundary
+# Product scope and implementation status
 
-## Intended information architecture
+## Implemented native interface
 
-The eventual PS4 application should have three primary destinations:
+The SDL2 application provides Home, Catalog, Details, and Saved Library screens. Navigation uses D-pad/controller A and B, shoulder buttons for section shortcuts, and keyboard equivalents for desktop smoke testing. The catalog header is generated from JSON so catalog maintenance does not duplicate UI code. Bookmarks persist using SDL_GetPrefPath.
 
-1. **Home** — recently used installed emulators, storage/network status, and clear unavailable-state messaging.
-2. **Catalog** — searchable/filterable systems and emulator options. Each detail view should show target systems, status, source, version evidence, firmware notes, and whether a verified package actually exists.
-3. **Library** — only packages successfully installed by a supported installer integration. Each row should expose a deliberate launch action, plus update/remove only when those operations are implemented and verified.
+## Deliberately unavailable
 
-A detail screen must distinguish upstream emulator availability from a PS4 port and from a verified installable PS4 package. Do not turn a source/release-page URL into an install button.
+Install, update, remove, and launch are disabled because the catalog contains no verified PS4-compatible downloadable emulator package and the repository has no established package-manager / installed-title launch integration. A bookmark is not an installed app. Do not label bookmarks as installed.
 
-## Controller and accessibility requirements
+## Security and legal constraints
 
-- Use a visible, high-contrast focus indicator and deterministic directional navigation.
-- Keep primary actions large and reachable with a controller.
-- Support confirm/back semantics and avoid hover-only controls.
-- Keep text readable at television viewing distance.
-- Every asynchronous operation needs loading, success, offline, and actionable failure states.
-- Confirm before installation, update, or removal. Never show success until the platform operation reports success.
+No ROM links or game downloads. No arbitrary downloaded executables. Any future package integration must use a trusted allowlist, publisher hashes/signatures where available, bounded staged downloads, package metadata validation, explicit confirmation, and platform-reported success. Local game file selection must be user-controlled and respect applicable law.
 
-## Security requirements
+## Platform build boundary
 
-- Treat remote catalog metadata as untrusted input.
-- Allowlist trusted HTTPS project hosts and verify publisher-provided checksums/signatures when available.
-- Enforce download size limits, validate content type and package structure, and stage downloads before install.
-- Do not execute arbitrary downloaded files or silently install packages.
-- Keep game files local/user-selected; no copyrighted ROM hosting or discovery.
-
-## Why the UI is not implemented in this foundation
-
-The inspected GitHub repository was empty. There was no app framework, rendering library, controller input layer, PS4 SDK configuration, executable entry point, or persistence convention to extend. Implementing a native PS4 interface without choosing and validating those dependencies would require inventing the application architecture and platform APIs. This document records the intended design without pretending a web mockup is a functioning PS4 application.
+The native shell is an SDL2/OpenOrbis application source target. It must be compiled with a locally installed toolchain; proprietary Sony SDK files and signing keys are not committed. A successfully generated PKG does not prove installability, firmware compatibility, signing status, or runtime correctness.
