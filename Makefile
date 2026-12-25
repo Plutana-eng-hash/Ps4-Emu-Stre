@@ -28,8 +28,7 @@ $(OBJ): src/main.cpp src/catalog_data.hpp | $(BUILD)
 $(ELF): $(OBJ)
 	ld.lld $(LDFLAGS) -o $@ $<
 $(OELF): $(ELF)
-	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/create-fself -in=$< -out=$@ --paid 0x3800000000000011
-	cp $@ eboot.bin
+	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/create-fself -in=$< -out=$@ --eboot "eboot.bin" --paid 0x3800000000000011
 sce_sys/param.sfo:
 	mkdir -p sce_sys
 	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core sfo_new $@
