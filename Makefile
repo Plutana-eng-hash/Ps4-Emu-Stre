@@ -44,7 +44,7 @@ sce_sys/param.sfo:
 	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 $(BUILD)/$(CONTENT_ID).pkg: $(OELF) sce_sys/param.sfo sce_sys/icon0.png
-	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/create-gp4 -out $(BUILD)/pkg.gp4 --content-id=$(CONTENT_ID) --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png"
+	FILES="eboot.bin sce_sys/param.sfo sce_sys/icon0.png"; for f in sce_module/*.prx; do [ -f "$f" ] && FILES="$FILES $f"; done; $(OO_PS4_TOOLCHAIN)/bin/$(BIN)/create-gp4 -out $(BUILD)/pkg.gp4 --content-id=$(CONTENT_ID) --files "$FILES"
 	$(OO_PS4_TOOLCHAIN)/bin/$(BIN)/PkgTool.Core pkg_build $(BUILD)/pkg.gp4 $(BUILD)
 	@test -s "$@" || { echo "PKG was not produced at $@"; exit 1; }
 clean:
