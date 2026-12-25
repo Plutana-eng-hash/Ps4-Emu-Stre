@@ -2,33 +2,96 @@ name: Build PS4 homebrew package
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ["v*"]
 permissions:
   contents: read
+  actions: read
+concurrency:
+  group: ps4-package-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
-    runs-on: [self-hosted, ps4-toolchain, linux]
+    # GitHub-hosted runner: no private/self-hosted PS4 runner required.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OO_TOOLCHAIN_VERSION: v0.5.3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check OpenOrbis configuration
-        env:
-          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host build dependencies
         run: |
-          test -n "$OO_PS4_TOOLCHAIN" || { echo "::error::Set repository variable OO_PS4_TOOLCHAIN."; exit 1; }
-          test -x "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" || { echo "::error::OpenOrbis create-fself missing."; exit 1; }
-          command -v clang++ >/dev/null || { echo "::error::clang++ missing from PATH."; exit 1; }
-          command -v ld.lld >/dev/null || { echo "::error::ld.lld missing from PATH."; exit 1; }
-      - name: Build application and PKG
-        env:
-          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld make python3 unzip curl ca-certificates golang-go
+
+      - name: Download and install OpenOrbis SDK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/openorbis-download" "$RUNNER_TEMP/openorbis"
+          cd "$RUNNER_TEMP/openorbis-download"
+          curl --retry 5 --retry-all-errors -fL \
+            "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${OO_TOOLCHAIN_VERSION}/toolchain-llvm-18.2.zip" \
+            -o toolchain.zip
+          unzip -q toolchain.zip
+          archive="$(find . -type f -name 'toolchain-llvm-18.tar.gz' -print -quit)"
+          test -n "$archive"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/openorbis"
+          sdk="$(find "$RUNNER_TEMP/openorbis" -type f -name link.x -printf '%h\n' | head -n 1)"
+          test -n "$sdk"
+          echo "OO_PS4_TOOLCHAIN=$sdk" >> "$GITHUB_ENV"
+          echo "$sdk/bin/linux" >> "$GITHUB_PATH"
+          echo "OpenOrbis SDK root: $sdk"
+          ls -la "$sdk/bin/linux"
+
+      - name: Build missing OpenOrbis packaging tools
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$OO_PS4_TOOLCHAIN/bin/linux"
+          if [[ ! -x "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" ]]; then
+            git clone --depth 1 https://github.com/OpenOrbis/create-fself.git "$RUNNER_TEMP/create-fself"
+            pushd "$RUNNER_TEMP/create-fself/cmd/create-fself"
+            go build -modfile=go-linux.mod -o "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" .
+            popd
+          fi
+          if [[ ! -x "$OO_PS4_TOOLCHAIN/bin/linux/create-gp4" ]]; then
+            echo "::error::The selected OpenOrbis SDK release does not include create-gp4. Please update the SDK release/tool bootstrap."
+            exit 1
+          fi
+          if [[ ! -x "$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core" ]]; then
+            echo "::error::The selected OpenOrbis SDK release does not include PkgTool.Core."
+            exit 1
+          fi
+          chmod +x "$OO_PS4_TOOLCHAIN/bin/linux/"*
+
+      - name: Verify toolchain
+        run: |
+          set -eux
+          clang++ --version
+          ld.lld --version
+          "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" --help || true
+          test -s "$OO_PS4_TOOLCHAIN/link.x"
+          test -s "$OO_PS4_TOOLCHAIN/lib/crt1.o"
+
+      - name: Build application and PS4 PKG
         run: bash scripts/package_ps4.sh
-      - name: Upload PKG
+
+      - name: Verify package output
+        run: |
+          set -eux
+          find build -maxdepth 2 -type f -printf '%p (%s bytes)\n'
+          pkg="$(find build -maxdepth 1 -type f -name '*.pkg' -print -quit)"
+          test -n "$pkg"
+          test -s "$pkg"
+          sha256sum "$pkg"
+
+      - name: Upload PS4 package
         uses: actions/upload-artifact@v4
         with:
-          name: ps4-emulator-hub-${{ github.ref_name }}
+          name: ps4-emulator-hub-${{ github.sha }}
           path: build/*.pkg
           if-no-files-found: error
           retention-days: 30
