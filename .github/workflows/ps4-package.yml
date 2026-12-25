@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
       - name: Check OpenOrbis configuration
         env:
-          OO_PS4_TOOLCHAIN: \${{ vars.OO_PS4_TOOLCHAIN }}
+          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
         run: |
           test -n "$OO_PS4_TOOLCHAIN" || { echo "::error::Set repository variable OO_PS4_TOOLCHAIN."; exit 1; }
           test -x "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" || { echo "::error::OpenOrbis create-fself missing."; exit 1; }
@@ -23,12 +23,12 @@ jobs:
           command -v ld.lld >/dev/null || { echo "::error::ld.lld missing from PATH."; exit 1; }
       - name: Build application and PKG
         env:
-          OO_PS4_TOOLCHAIN: \${{ vars.OO_PS4_TOOLCHAIN }}
+          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
         run: ./scripts/package_ps4.sh
       - name: Upload PKG
         uses: actions/upload-artifact@v4
         with:
-          name: ps4-emulator-hub-\${{ github.ref_name }}
+          name: ps4-emulator-hub-${{ github.ref_name }}
           path: build/*.pkg
           if-no-files-found: error
           retention-days: 30
