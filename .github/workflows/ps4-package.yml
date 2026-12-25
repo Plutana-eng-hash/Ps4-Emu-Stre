@@ -24,7 +24,7 @@ jobs:
       - name: Build application and PKG
         env:
           OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
-        run: ./scripts/package_ps4.sh
+        run: bash scripts/package_ps4.sh
       - name: Upload PKG
         uses: actions/upload-artifact@v4
         with:
