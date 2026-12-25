@@ -32,7 +32,7 @@ python3 scripts/generate_catalog_header.py catalog/emulators.json src/catalog_da
 Install a complete Linux OpenOrbis PS4 Toolchain release including SDL2 support:
 \`\`\`sh
 export OO_PS4_TOOLCHAIN=/opt/OpenOrbis-PS4-Toolchain
-make clean all
+bash scripts/package_ps4.sh
 \`\`\`
 The output is \`build/IV0000-BREW00091_00-PS4EMUHUB0000000.pkg\`. Compiler/linker conventions follow the OpenOrbis SDL2 sample; host clang++ and ld.lld must be on PATH.
 
