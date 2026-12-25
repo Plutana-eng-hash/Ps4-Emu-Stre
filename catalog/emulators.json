@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "catalog_updated": "2026-12-24",
+  "notice": "Metadata only. No binaries or game files are distributed by this repository.",
+  "systems": [
+    {
+      "id": "ps3",
+      "name": "PlayStation 3",
+      "status": "unsupported",
+      "summary": "No workable PS3-on-PS4 emulator was verified. Do not offer installation or launch actions."
+    },
+    {
+      "id": "gb",
+      "name": "Game Boy",
+      "status": "candidate",
+      "summary": "A Game Boy core exists upstream; a current PS4-compatible package has not been verified."
+    },
+    {
+      "id": "gbc",
+      "name": "Game Boy Color",
+      "status": "candidate",
+      "summary": "SameBoy supports Game Boy and Game Boy Color upstream; current PS4 package availability is unverified."
+    },
+    {
+      "id": "gba",
+      "name": "Game Boy Advance",
+      "status": "candidate",
+      "summary": "mGBA exists upstream; current PS4 port/package compatibility is unverified."
+    },
+    {
+      "id": "nes",
+      "name": "Nintendo Entertainment System",
+      "status": "candidate",
+      "summary": "Upstream RetroArch cores exist; a current compatible PS4 build is not verified here."
+    },
+    {
+      "id": "snes",
+      "name": "Super Nintendo",
+      "status": "candidate",
+      "summary": "Upstream RetroArch cores exist; a current compatible PS4 build is not verified here."
+    },
+    {
+      "id": "genesis",
+      "name": "Sega Genesis / Mega Drive",
+      "status": "candidate",
+      "summary": "Upstream RetroArch cores exist; a current compatible PS4 build is not verified here."
+    }
+  ],
+  "emulators": [
+    {
+      "id": "retroarch-ps4-community",
+      "name": "RetroArch (community PS4 port)",
+      "systems": ["gbc"],
+      "status": "historical-ps4-evidence",
+      "version": "Historical releases reported; current version not verified",
+      "description": "A community PS4 port has been documented. Libretro reported SameBoy running in an early PS4 port; this does not establish a current official download or support for every core.",
+      "source": "https://www.libretro.com/index.php/retroarch-1-7-6-released/",
+      "release_page": "https://www.psx-place.com/resources/retroarch-ps4.889/",
+      "download_url": null,
+      "installable": false,
+      "evidence": "Historical port and SameBoy-core report; the official RetroArch platforms page still lists PS4 as coming soon and points to unofficial versions elsewhere."
+    },
+    {
+      "id": "sameboy-upstream",
+      "name": "SameBoy (upstream core/project)",
+      "systems": ["gb", "gbc"],
+      "status": "candidate-unverified",
+      "version": null,
+      "description": "Accurate Game Boy and Game Boy Color emulator project. This entry identifies an upstream project, not a verified PS4 binary.",
+      "source": "https://github.com/LIJI32/SameBoy",
+      "release_page": "https://github.com/LIJI32/SameBoy/releases",
+      "download_url": null,
+      "installable": false,
+      "evidence": "Upstream project is real; PS4 compatibility and an installable PS4 release are not verified."
+    },
+    {
+      "id": "mgba-upstream",
+      "name": "mGBA (upstream project)",
+      "systems": ["gba"],
+      "status": "candidate-unverified",
+      "version": null,
+      "description": "Game Boy Advance emulator project. This entry identifies an upstream project, not a verified PS4 binary.",
+      "source": "https://github.com/mgba-emu/mgba",
+      "release_page": "https://github.com/mgba-emu/mgba/releases",
+      "download_url": null,
+      "installable": false,
+      "evidence": "Upstream project is real; PS4 compatibility and an installable PS4 release are not verified."
+    }
+  ]
+}
